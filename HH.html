@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Nova - Futuristic Scanner</title>
+    <link rel="Icon" type="imag/png" href="Anime .png">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
+    <style>
+        :root {
+            --primary-glow: linear-gradient(135deg, #22d3ee, #818cf8);
+            --bg-dark: #020617;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            font-family: -apple-system, system-ui, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: white;
+            overflow: hidden;
+        }
+
+        /* Phone Mockup Container */
+        .iphone-container {
+            width: 360px;
+            height: 740px;
+            background: radial-gradient(circle at top left, #1e1b4b, #020617);
+            border-radius: 40px;
+            border: 10px solid #1e293b;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Decorative Glow */
+        .iphone-container::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 200px;
+            height: 200px;
+            background: #818cf8;
+            filter: blur(100px);
+            opacity: 0.3;
+            z-index: 0;
+        }
+
+        header {
+            padding: 50px 24px 10px;
+            z-index: 1;
+        }
+
+        .logo { font-size: 24px; font-weight: 800; margin: 0; }
+        .logo span { background: var(--primary-glow); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .content {
+            padding: 20px;
+            z-index: 1;
+            flex: 1;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 24px;
+            text-align: center;
+        }
+
+        /* QR Display Area */
+        #qrcode-container {
+            width: 180px;
+            height: 180px;
+            background: white;
+            margin: 0 auto 20px;
+            padding: 10px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.2);
+        }
+
+        #qrcode-container img { width: 100%; height: 100%; }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            box-sizing: border-box;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            color: white;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary-glow);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:active { transform: scale(0.96); }
+
+        .upload-section {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .custom-file-upload {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--glass);
+            border: 1px dashed #475569;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        #result-link {
+            margin-top: 15px;
+            word-break: break-all;
+            color: #22d3ee;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* Bottom Nav Mockup */
+        .nav {
+            height: 70px;
+            background: rgba(15, 23, 42, 0.9);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid var(--glass-border);
+            border-radius: 0 0 30px 30px;
+        }
+        .nav-dot { width: 10px; height: 10px; background: #475569; border-radius: 50%; }
+        .nav-dot.active { background: #22d3ee; box-shadow: 0 0 10px #22d3ee; }
+    </style>
+</head>
+<body>
+
+<div class="iphone-container">
+    <header>
+        <h1 class="logo">QR<span>NOVA</span></h1>
+    </header>
+
+    <div class="content">
+        <div class="glass-card">
+            <div id="qrcode-container">
+                <span style="color:#000; font-size: 12px;">QR Preview</span>
+            </div>
+            
+            <input type="text" id="qr-text" placeholder="https://example.com">
+            <button onclick="generateQR()">Generate QR</button>
+        </div>
+
+        <div class="upload-section">
+            <p style="font-size: 12px; color: #94a3b8;">HAVE A QR IMAGE?</p>
+            <label class="custom-file-upload">
+                <input type="file" id="qr-file" accept="image/*" style="display:none;" onchange="scanImage(this)">
+                Upload & Get Link
+            </label>
+            <div id="result-link"></div>
+        </div>
+    </div>
+
+    <nav class="nav">
+        <div class="nav-dot active"></div>
+        <div class="nav-dot"></div>
+        <div class="nav-dot"></div>
+    </nav>
+</div>
+
+<script>
+    // 1. Function to Generate QR
+    function generateQR() {
+        const text = document.getElementById('qr-text').value;
+        const container = document.getElementById('qrcode-container');
+        
+        if(!text) { alert("Please enter a link!"); return; }
+        
+        container.innerHTML = ""; // Clear
+        new QRCode(container, {
+            text: text,
+            width: 160,
+            height: 160
+        });
+    }
+
+    // 2. Function to Scan Uploaded Image
+    function scanImage(input) {
+        const resultDiv = document.getElementById('result-link');
+        const file = input.files[0];
+        if (!file) return;
+
+        resultDiv.innerText = "Scanning...";
+
+        const html5QrCode = new Html5Qrcode("qrcode-container");
+        html5QrCode.scanFile(file, true)
+            .then(decodedText => {
+                resultDiv.innerHTML = `Link: <a href="${decodedText}" target="_blank" style="color:#22d3ee;">${decodedText}</a>`;
+            })
+            .catch(err => {
+                resultDiv.innerText = "Error: No QR found in image.";
+                console.error(err);
+            });
+    }
+</script>
+
+</body>
+</html>
